@@ -79,3 +79,37 @@ export type Attendance = {
 };
 
 export type Pause = { id: string; client_id: string; starts_on: string; ends_on: string };
+
+/** One weekly group time with its spots, as shown on the public page. */
+export type WeekSlot = {
+  group_time_id: string;
+  group_id: string;
+  name: string;
+  location: string | null;
+  weekday: number; // 1 = Monday
+  start_time: string; // "18:00:00"
+  end_time: string;
+  capacity: number;
+  members: number;
+  waitlist: number;
+};
+
+export type Signup = {
+  id: string;
+  group_time_id: string;
+  name: string;
+  phone: string;
+  status: "member" | "waitlist" | "cancelled";
+  created_at: string;
+};
+
+export type TimeRequest = {
+  id: string;
+  weekday: number;
+  start_time: string;
+  name: string;
+  phone: string;
+  friends: string | null;
+  done: boolean;
+  created_at: string;
+};

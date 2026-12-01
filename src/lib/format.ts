@@ -74,3 +74,18 @@ export function zonedToUtc(day: string, time: string) {
   const asZoned = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
   return new Date(guess.getTime() - (asZoned - guess.getTime())).toISOString();
 }
+
+/**
+ * Turns "912 34 567", "+47 912 34 567" or "0047 91234567" into digits with the
+ * country code ("4791234567"). Eight digits are taken as Norwegian.
+ * Returns null when it doesn't look like a phone number.
+ */
+export function normalisePhone(input: string) {
+  let digits = input.replace(/\D/g, "");
+  if (input.trim().startsWith("00")) digits = digits.replace(/^00/, "");
+  if (digits.length === 8) digits = `47${digits}`;
+  return /^[0-9]{8,15}$/.test(digits) ? digits : null;
+}
+
+export const WEEKDAYS_SHORT_NB = ["", "Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
+export const WEEKDAYS_LONG_NB = ["", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"];

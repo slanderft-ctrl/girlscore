@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 
 const links = [
   { href: "/admin", label: "Сьогодні" },
+  { href: "/admin/signups", label: "Заявки" },
   { href: "/admin/calendar", label: "Календар" },
   { href: "/admin/groups", label: "Групи" },
   { href: "/admin/clients", label: "Клієнти" },

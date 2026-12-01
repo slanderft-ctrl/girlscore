@@ -14,6 +14,7 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 grant usage on schema auth to anon, authenticated, service_role;
 \i supabase/migrations/0001_init.sql
 \i supabase/migrations/0003_hardening.sql
+\i supabase/migrations/0004_simple_signup.sql
 grant usage on schema public to anon, authenticated, service_role;
 grant all on all tables in schema public to anon, authenticated, service_role;
 \i supabase/seed.sql
@@ -95,4 +96,18 @@ select count(*) as anon_sees_sessions from sessions;
 set role authenticated; set test.uid='00000000-0000-0000-0000-000000000002';
 do $$ begin perform usable_pass('00000000-0000-0000-0000-000000000002', now()); exception when others then raise notice 'client usable_pass -> %', sqlerrm; end $$;
 select add_slot('40000000-0000-0000-0000-000000000001');
+reset role;
+
+-- Public sign-up (migration 0004): gruppe 2 has capacity 1 and one existing slot-holder (Kari, if any).
+\echo '--- sign_up'
+delete from schedule_slots where group_time_id='40000000-0000-0000-0000-000000000001';
+select sign_up('40000000-0000-0000-0000-000000000001','Anna','4791111111') as first_is_member;
+select sign_up('40000000-0000-0000-0000-000000000001','Anna','4791111111') as duplicate_is_already;
+select sign_up('40000000-0000-0000-0000-000000000001','Bjorn','4792222222') as over_capacity_is_waitlist;
+select group_name_ok, members, waitlist from (select name as group_name_ok, members, waitlist from week_slots where group_time_id='40000000-0000-0000-0000-000000000001') x;
+set role anon;
+do $$ begin perform sign_up('40000000-0000-0000-0000-000000000001','X','4793333333'); exception when others then raise notice 'anon sign_up -> %', sqlerrm; end $$;
+select count(*) as anon_sees_week_slots from week_slots;
+do $$ begin perform 1 from signups; exception when others then raise notice 'anon signups -> %', sqlerrm; end $$;
+select count(*) as anon_signups_rows from signups;
 reset role;

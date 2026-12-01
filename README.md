@@ -35,3 +35,9 @@ All rules live in database functions in `supabase/migrations/0001_init.sql`; `su
 ## iPhone
 
 Open the site in Safari, tap Share → Add to Home Screen. It opens straight into the owner dashboard.
+
+## Simple public page (no login, no SMS)
+
+The home page shows the weekly grid. Visitors sign up for a group (or its waiting list) with name and phone, or ask for a time that has no group yet and suggest friends for a discount. Run `supabase/migrations/0004_simple_signup.sql`.
+
+The owner signs in at `/admin-login` with email and password (create the user in Supabase → Authentication → Users, then `update profiles set is_admin = true where email = '...'`) and handles sign-ups and requests at `/admin/signups`.
