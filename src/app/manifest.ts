@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: name,
     start_url: "/admin",
     display: "standalone",
-    background_color: "#fbfaf8",
-    theme_color: "#2f6f5e",
+    background_color: "#fffbfd",
+    theme_color: "#e76cc1",
     icons: [
       { src: "/icons/192", sizes: "192x192", type: "image/png" },
       { src: "/icons/512", sizes: "512x512", type: "image/png", purpose: "any" },

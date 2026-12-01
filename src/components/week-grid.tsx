@@ -56,7 +56,7 @@ export function WeekGrid({ slots, discount, fromHour, toHour, lang, dates, today
       }}>
         <div />
         {DAYS.map((d) => (
-          <div key={d} className={`px-2 pb-1 text-center text-sm font-medium ${dates[d - 1] === today ? "text-accent" : ""}`}>
+          <div key={d} className={`px-2 pb-1 text-center text-sm font-medium ${dates[d - 1] === today ? "text-accent-text" : ""}`}>
             {t.weekdaysShort[d]}<div className="text-xs font-normal text-muted">{dm(dates[d - 1])}</div>
           </div>
         ))}
@@ -86,7 +86,7 @@ export function WeekGrid({ slots, discount, fromHour, toHour, lang, dates, today
           const list = slots.filter((s) => s.weekday === d).sort(byStart);
           return (
             <section key={d} className="card space-y-2">
-              <h2 className={`font-semibold capitalize ${dates[d - 1] === today ? "text-accent" : ""}`}>{t.weekdaysLong[d]} <span className="font-normal text-muted">{dm(dates[d - 1])}</span></h2>
+              <h2 className={`font-semibold capitalize ${dates[d - 1] === today ? "text-accent-text" : ""}`}>{t.weekdaysLong[d]} <span className="font-normal text-muted">{dm(dates[d - 1])}</span></h2>
               {list.map((s) => <SlotButton key={s.group_time_id} s={s} />)}
               {list.length === 0 && <p className="text-sm text-muted">{t.noGroups}</p>}
               <button type="button" className="text-sm underline" onClick={() => setSel({ kind: "request", weekday: d, hour: 18 })}>
@@ -158,7 +158,7 @@ function GroupForm({ t, slot, onClose }: { t: Messages; slot: WeekSlot; onClose:
         <p className="capitalize text-muted">
           {t.weekdaysLong[slot.weekday]} {hhmm(slot.start_time)}–{hhmm(slot.end_time)}{slot.location ? ` · ${slot.location}` : ""}
         </p>
-        <p className={full ? "text-danger" : "text-accent"}>{full ? t.fullHint : t.spotsHint(left, slot.capacity)}</p>
+        <p className={full ? "text-danger" : "text-accent-text"}>{full ? t.fullHint : t.spotsHint(left, slot.capacity)}</p>
       </div>
       <Fields t={t} error={state?.error} />
       <label className="label">{t.referralLabel}

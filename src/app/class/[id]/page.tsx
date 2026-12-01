@@ -55,7 +55,7 @@ export default async function ClassPage({ params, searchParams }: {
         <section className="card space-y-3">
           {mine && (mine.status === "coming") ? (
             <>
-              <p className="font-medium text-accent">Du er påmeldt denne timen.</p>
+              <p className="font-medium text-accent-text">Du er påmeldt denne timen.</p>
               <form action={setComing}>
                 <input type="hidden" name="sessionId" value={id} />
                 <input type="hidden" name="coming" value="0" />
@@ -113,7 +113,7 @@ export default async function ClassPage({ params, searchParams }: {
             <div key={t.id} className="card flex items-center justify-between gap-2">
               <span className="capitalize">{weeklyLabel(t.weekday, t.start_time)}–{t.end_time.slice(0, 5)}</span>
               {inSchedule.has(t.id) ? (
-                <span className="text-sm font-medium text-accent">I timeplanen din ✓</span>
+                <span className="text-sm font-medium text-accent-text">I timeplanen din ✓</span>
               ) : full ? (
                 <span className="text-sm text-muted">Full</span>
               ) : user ? (

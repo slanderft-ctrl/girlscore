@@ -1,26 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #fbfaf8;
+  --bg: #fffbfd;
   --fg: #1c1b19;
   --muted: #6b6760;
-  --surface: #f1eee9;
-  --line: #e2ddd5;
-  --accent: #2f6f5e;
-  --accent-fg: #ffffff;
+  --surface: #fbeef7;
+  --line: #f0dbe9;
+  --accent: #e76cc1;
+  --accent-fg: #2a0b22;
+  --accent-text: #b0338c;
   --danger: #b4372f;
   --vipps: #ff5b24;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141412;
+    --bg: #171216;
     --fg: #ecebe7;
     --muted: #a19d95;
-    --surface: #201f1c;
-    --line: #34322e;
-    --accent: #6fbfa6;
-    --accent-fg: #0f1d18;
+    --surface: #251c23;
+    --line: #3d2f3a;
+    --accent: #e76cc1;
+    --accent-fg: #2a0b22;
+    --accent-text: #f29bd8;
     --danger: #f08479;
   }
 }
@@ -32,6 +34,7 @@
   --color-surface: var(--surface);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
   --color-danger: var(--danger);
   --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
