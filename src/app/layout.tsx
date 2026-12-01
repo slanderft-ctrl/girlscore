@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
+import { cookies } from "next/headers";
+import { LANG_COOKIE, isLang } from "@/lib/i18n";
+import { LangToggle } from "@/components/lang-toggle";
 import "./globals.css";
 
 const name = process.env.NEXT_PUBLIC_STUDIO_NAME ?? "Studio";
@@ -23,12 +26,15 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
+  const c = (await cookies()).get(LANG_COOKIE)?.value;
+  const lang = isLang(c) ? c : "nb";
   return (
-    <html lang="nb">
+    <html lang={lang}>
       <body className="antialiased">
         <header className="sticky top-0 z-10 border-b border-line bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur">
           <div className="mx-auto flex max-w-5xl items-center gap-1 px-4 py-3">
             <Link href="/" className="mr-auto text-lg font-semibold">{name}</Link>
+            <LangToggle lang={lang} />
             {user?.is_admin && <Link href="/admin" className="rounded-lg px-2 py-1 text-sm font-medium text-accent hover:bg-surface">Адмін</Link>}
           </div>
         </header>

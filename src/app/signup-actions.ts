@@ -6,7 +6,9 @@ import { normalisePhone } from "@/lib/format";
 export type FormState = {
   ok: boolean;
   status?: "member" | "waitlist" | "already" | "requested";
-  error?: "name" | "phone" | "time" | "not_available" | "too_many" | "error";
+  error?: "name" | "phone" | "time" | "not_available" | "too_many" | "bad_code" | "error";
+  code?: string;
+  referred?: boolean;
 } | null;
 
 const text = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -23,9 +25,13 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
     p_group_time_id: text(fd, "groupTimeId"),
     p_name: name,
     p_phone: phone,
+    p_referral: text(fd, "referral").slice(0, 12) || null,
   });
-  if (error) return { ok: false, error: error.message.includes("not_available") ? "not_available" : "error" };
-  return { ok: true, status: data as "member" | "waitlist" | "already" };
+  if (error) {
+    const e = error.message;
+    return { ok: false, error: e.includes("not_available") ? "not_available" : e.includes("bad_code") ? "bad_code" : "error" };
+  }
+  return { ok: true, status: data as "member" | "waitlist" | "already", referred: !!text(fd, "referral") };
 }
 
 /** Asks for a time that has no group yet. */
@@ -45,8 +51,8 @@ export async function requestTime(_prev: FormState, fd: FormData): Promise<FormS
     .eq("phone", phone).gte("created_at", since);
   if ((count ?? 0) >= 5) return { ok: false, error: "too_many" };
 
-  const { error } = await db.from("time_requests").insert({
+  const { data, error } = await db.from("time_requests").insert({
     weekday, start_time: start, name, phone, friends: text(fd, "friends").slice(0, 300) || null,
-  });
-  return error ? { ok: false, error: "error" } : { ok: true, status: "requested" };
+  }).select("referral_code").single();
+  return error ? { ok: false, error: "error" } : { ok: true, status: "requested", code: data.referral_code as string };
 }

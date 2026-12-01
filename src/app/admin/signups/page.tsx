@@ -2,9 +2,9 @@ import { createClient } from "@/lib/supabase/server";
 import { WEEKDAYS_LONG_NB } from "@/lib/format";
 import { markRequestDone, setSignupStatus } from "./actions";
 
-type Signup = { id: string; group_time_id: string; name: string; phone: string; status: string; created_at: string };
+type Signup = { referral_code: string | null; id: string; group_time_id: string; name: string; phone: string; status: string; created_at: string };
 type GT = { id: string; weekday: number; start_time: string; groups: { name: string; capacity: number } | null };
-type Req = { id: string; weekday: number; start_time: string; name: string; phone: string; friends: string | null; created_at: string };
+type Req = { referral_code: string; id: string; weekday: number; start_time: string; name: string; phone: string; friends: string | null; created_at: string };
 
 export default async function SignupsPage() {
   const supabase = await createClient();
@@ -35,9 +35,13 @@ export default async function SignupsPage() {
         {requests.map((r) => (
           <div key={r.id} className="card flex flex-wrap items-center justify-between gap-3">
             <div className="text-sm">
-              <div className="font-medium">{WEEKDAYS_LONG_NB[r.weekday - 1]} {r.start_time.slice(0, 5)}</div>
+              <div className="font-medium">{WEEKDAYS_LONG_NB[r.weekday]} {r.start_time.slice(0, 5)}</div>
               <div>{r.name} · <a className="underline" href={`tel:+${r.phone}`}>+{r.phone}</a></div>
               {r.friends && <div className="text-muted">Друзі: {r.friends}</div>}
+              <div className="text-muted">
+                Код: <b>{r.referral_code}</b> · записались з кодом: {all.filter((s) => s.referral_code === r.referral_code).length}
+                {all.filter((s) => s.referral_code === r.referral_code).length > 0 && " → знижка 10 % на наступний місяць або klippekort"}
+              </div>
             </div>
             <form action={markRequestDone}>
               <input type="hidden" name="id" value={r.id} />
@@ -57,7 +61,7 @@ export default async function SignupsPage() {
           return (
             <div key={g.id} className="card space-y-2">
               <div className="font-medium">
-                {g.groups?.name} · {WEEKDAYS_LONG_NB[g.weekday - 1]} {g.start_time.slice(0, 5)}
+                {g.groups?.name} · {WEEKDAYS_LONG_NB[g.weekday]} {g.start_time.slice(0, 5)}
                 <span className="ml-2 text-sm text-muted">{members.length} / {g.groups?.capacity}</span>
               </div>
               {[...members, ...wait].map((s) => (
@@ -65,6 +69,7 @@ export default async function SignupsPage() {
                   <span>
                     {s.status === "waitlist" && <b className="mr-1">черга</b>}
                     {s.name} · <a className="underline" href={`tel:+${s.phone}`}>+{s.phone}</a>
+                    {s.referral_code && <span className="ml-1 text-muted">(код {s.referral_code})</span>}
                   </span>
                   <span className="flex gap-1">
                     {s.status === "waitlist" && btn(s.id, "member", "У групу")}

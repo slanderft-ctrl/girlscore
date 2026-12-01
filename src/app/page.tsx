@@ -1,10 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 import { WeekGrid } from "@/components/week-grid";
+import { cookies } from "next/headers";
+import { LANG_COOKIE, isLang, messages } from "@/lib/i18n";
 import type { WeekSlot } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  const c = (await cookies()).get(LANG_COOKIE)?.value;
+  const lang = isLang(c) ? c : "nb";
+  const t = messages[lang];
   const supabase = await createClient();
   const { data } = await supabase.from("week_slots").select("*");
   const slots = (data ?? []) as WeekSlot[];
@@ -16,15 +21,13 @@ export default async function Home() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">Timeplan</h1>
-        <p className="text-muted">
-          Trykk på en gruppe for å melde deg på. Passer ingen tid, trykk på et tomt felt og send oss et ønske.
-        </p>
+        <h1 className="text-2xl font-semibold">{t.title}</h1>
+        <p className="text-muted">{t.intro}</p>
       </div>
       <p className="rounded-lg bg-surface p-3 text-sm">
-        <b>Ta med venner og få {discount} rabatt på klippekort.</b>
+        <b>{t.friendsBanner(discount)}</b>
       </p>
-      <WeekGrid slots={slots} discount={discount} fromHour={fromHour} toHour={toHour} />
+      <WeekGrid slots={slots} discount={discount} fromHour={fromHour} toHour={toHour} lang={lang} />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { requestTime, signUp, type FormState } from "@/app/signup-actions";
-import { WEEKDAYS_LONG_NB, WEEKDAYS_SHORT_NB } from "@/lib/format";
+import { messages, type Lang, type Messages } from "@/lib/i18n";
 import type { WeekSlot } from "@/lib/types";
 
 type Selection = { kind: "group"; slot: WeekSlot } | { kind: "request"; weekday: number; hour: number };
@@ -12,18 +12,10 @@ const hhmm = (t: string) => t.slice(0, 5);
 const hourOf = (t: string) => Number(t.slice(0, 2));
 const byStart = (a: WeekSlot, b: WeekSlot) => a.start_time.localeCompare(b.start_time);
 
-const errors: Record<string, string> = {
-  name: "Skriv inn navnet ditt.",
-  phone: "Sjekk telefonnummeret.",
-  time: "Sjekk tidspunktet.",
-  not_available: "Denne gruppen er ikke tilgjengelig lenger.",
-  too_many: "For mange forespørsler. Prøv igjen senere.",
-  error: "Noe gikk galt. Prøv igjen.",
-};
-
-export function WeekGrid({ slots, discount, fromHour, toHour }: {
-  slots: WeekSlot[]; discount: string; fromHour: number; toHour: number;
+export function WeekGrid({ slots, discount, fromHour, toHour, lang }: {
+  slots: WeekSlot[]; discount: string; fromHour: number; toHour: number; lang: Lang;
 }) {
+  const t = messages[lang];
   const [sel, setSel] = useState<Selection | null>(null);
   const hours = Array.from({ length: toHour - fromHour + 1 }, (_, i) => fromHour + i);
 
@@ -35,7 +27,7 @@ export function WeekGrid({ slots, discount, fromHour, toHour }: {
         <div className="font-medium">{hhmm(s.start_time)}–{hhmm(s.end_time)}</div>
         <div>{s.name}</div>
         <div className="text-xs opacity-90">
-          {left > 0 ? `${left} av ${s.capacity} ledige` : s.waitlist > 0 ? `Full · ${s.waitlist} på venteliste` : "Full · venteliste"}
+          {left > 0 ? t.spotsLeft(left, s.capacity) : t.fullWaitlist(s.waitlist)}
         </div>
       </button>
     );
@@ -46,7 +38,7 @@ export function WeekGrid({ slots, discount, fromHour, toHour }: {
       {/* Wide screens: hours down the side, days across the top */}
       <div className="hidden md:grid" style={{ gridTemplateColumns: "3.5rem repeat(7, minmax(0, 1fr))" }}>
         <div />
-        {DAYS.map((d) => <div key={d} className="p-2 text-center text-sm font-medium">{WEEKDAYS_SHORT_NB[d]}</div>)}
+        {DAYS.map((d) => <div key={d} className="p-2 text-center text-sm font-medium">{t.weekdaysShort[d]}</div>)}
         {hours.map((h) => (
           <div key={h} className="contents">
             <div className="border-t border-line pr-2 pt-2 text-right text-xs text-muted">{String(h).padStart(2, "0")}:00</div>
@@ -56,7 +48,7 @@ export function WeekGrid({ slots, discount, fromHour, toHour }: {
                 <div key={d} className="min-h-[4rem] space-y-1 border-l border-t border-line p-1">
                   {here.map((s) => <SlotButton key={s.group_time_id} s={s} />)}
                   {here.length === 0 && (
-                    <button type="button" aria-label={`Foreslå ${WEEKDAYS_LONG_NB[d]} kl. ${h}:00`}
+                    <button type="button" aria-label={t.suggestAria(t.weekdaysLong[d], h)}
                       onClick={() => setSel({ kind: "request", weekday: d, hour: h })}
                       className="h-full min-h-[3.5rem] w-full rounded-lg text-lg text-transparent hover:bg-surface hover:text-muted focus:text-muted">+</button>
                   )}
@@ -73,11 +65,11 @@ export function WeekGrid({ slots, discount, fromHour, toHour }: {
           const list = slots.filter((s) => s.weekday === d).sort(byStart);
           return (
             <section key={d} className="card space-y-2">
-              <h2 className="font-semibold capitalize">{WEEKDAYS_LONG_NB[d]}</h2>
+              <h2 className="font-semibold capitalize">{t.weekdaysLong[d]}</h2>
               {list.map((s) => <SlotButton key={s.group_time_id} s={s} />)}
-              {list.length === 0 && <p className="text-sm text-muted">Ingen grupper denne dagen.</p>}
+              {list.length === 0 && <p className="text-sm text-muted">{t.noGroups}</p>}
               <button type="button" className="text-sm underline" onClick={() => setSel({ kind: "request", weekday: d, hour: 18 })}>
-                Foreslå et tidspunkt
+                {t.suggest}
               </button>
             </section>
           );
@@ -87,10 +79,10 @@ export function WeekGrid({ slots, discount, fromHour, toHour }: {
       {sel && (
         <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" onClick={() => setSel(null)}>
           <div className="max-h-[92vh] w-full max-w-md overflow-auto rounded-t-2xl bg-bg p-5 sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="float-right text-sm text-muted" onClick={() => setSel(null)}>Lukk ✕</button>
+            <button type="button" className="float-right text-sm text-muted" onClick={() => setSel(null)}>{t.close}</button>
             {sel.kind === "group"
-              ? <GroupForm slot={sel.slot} discount={discount} onClose={() => setSel(null)} />
-              : <RequestForm weekday={sel.weekday} hour={sel.hour} discount={discount} onClose={() => setSel(null)} />}
+              ? <GroupForm t={t} slot={sel.slot} onClose={() => setSel(null)} />
+              : <RequestForm t={t} weekday={sel.weekday} hour={sel.hour} discount={discount} onClose={() => setSel(null)} />}
           </div>
         </div>
       )}
@@ -98,26 +90,26 @@ export function WeekGrid({ slots, discount, fromHour, toHour }: {
   );
 }
 
-function Fields({ error }: { error?: string }) {
+function Fields({ t, error }: { t: Messages; error?: string }) {
   return (
     <>
-      <label className="label">Navn<input className="input" name="name" required autoComplete="name" /></label>
-      <label className="label">Telefon<input className="input" name="phone" type="tel" inputMode="tel" required autoComplete="tel" placeholder="912 34 567" /></label>
+      <label className="label">{t.name}<input className="input" name="name" required autoComplete="name" /></label>
+      <label className="label">{t.phone}<input className="input" name="phone" type="tel" inputMode="tel" required autoComplete="tel" placeholder="912 34 567" /></label>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden style={{ display: "none" }} />
-      {error && <p className="text-sm text-danger">{errors[error] ?? errors.error}</p>}
+      {error && <p className="text-sm text-danger">{t.errors[error] ?? t.errors.error}</p>}
     </>
   );
 }
 
-function FriendsOffer({ discount }: { discount: string }) {
+function FriendsOffer({ t, discount }: { t: Messages; discount: string }) {
   return (
     <p className="rounded-lg bg-surface p-3 text-sm">
-      <b>Ta med venner og få {discount} rabatt på klippekort.</b> Si fra til oss når dere starter.
+      <b>{t.friendsBanner(discount)}</b> {t.friendsHow}
     </p>
   );
 }
 
-function GroupForm({ slot, discount, onClose }: { slot: WeekSlot; discount: string; onClose: () => void }) {
+function GroupForm({ t, slot, onClose }: { t: Messages; slot: WeekSlot; onClose: () => void }) {
   const [state, action, pending] = useActionState<FormState, FormData>(signUp, null);
   const left = slot.capacity - slot.members;
   const full = left <= 0;
@@ -126,17 +118,13 @@ function GroupForm({ slot, discount, onClose }: { slot: WeekSlot; discount: stri
     return (
       <div className="space-y-3 pt-6">
         <h2 className="text-xl font-semibold">
-          {state.status === "waitlist" ? "Du står på venteliste" : state.status === "already" ? "Du er allerede registrert" : "Du er påmeldt!"}
+          {state.status === "waitlist" ? t.waitlistTitle : state.status === "already" ? t.alreadyTitle : t.joinedTitle}
         </h2>
         <p className="text-muted">
-          {state.status === "waitlist"
-            ? "Vi gir beskjed hvis det blir en ledig plass."
-            : state.status === "already"
-              ? "Vi har allerede nummeret ditt på denne gruppen."
-              : "Vi tar kontakt på telefon for å bekrefte og avtale betaling."}
+          {state.status === "waitlist" ? t.waitlistText : state.status === "already" ? t.alreadyText : t.joinedText}
         </p>
-        <FriendsOffer discount={discount} />
-        <button type="button" className="btn w-full" onClick={onClose}>Ferdig</button>
+        {state.referred && <p className="text-sm">{t.referredOk}</p>}
+        <button type="button" className="btn w-full" onClick={onClose}>{t.done}</button>
       </div>
     );
   }
@@ -147,31 +135,36 @@ function GroupForm({ slot, discount, onClose }: { slot: WeekSlot; discount: stri
       <div>
         <h2 className="text-xl font-semibold">{slot.name}</h2>
         <p className="capitalize text-muted">
-          {WEEKDAYS_LONG_NB[slot.weekday]} {hhmm(slot.start_time)}–{hhmm(slot.end_time)}{slot.location ? ` · ${slot.location}` : ""}
+          {t.weekdaysLong[slot.weekday]} {hhmm(slot.start_time)}–{hhmm(slot.end_time)}{slot.location ? ` · ${slot.location}` : ""}
         </p>
-        <p className={full ? "text-danger" : "text-accent"}>
-          {full ? "Gruppen er full. Du kan stå på venteliste." : `${left} av ${slot.capacity} plasser ledige`}
-        </p>
+        <p className={full ? "text-danger" : "text-accent"}>{full ? t.fullHint : t.spotsHint(left, slot.capacity)}</p>
       </div>
-      <Fields error={state?.error} />
-      <button className="btn w-full" disabled={pending}>
-        {pending ? "Sender…" : full ? "Sett meg på venteliste" : "Meld meg på gruppen"}
-      </button>
-      <p className="text-xs text-muted">Du blir med på denne tiden hver uke. Vi tar kontakt for å bekrefte.</p>
+      <Fields t={t} error={state?.error} />
+      <label className="label">{t.referralLabel}
+        <input className="input uppercase" name="referral" maxLength={12} autoComplete="off" />
+      </label>
+      <button className="btn w-full" disabled={pending}>{pending ? t.sending : full ? t.joinWaitlist : t.join}</button>
+      <p className="text-xs text-muted">{t.weeklyNote}</p>
     </form>
   );
 }
 
-function RequestForm({ weekday, hour, discount, onClose }: { weekday: number; hour: number; discount: string; onClose: () => void }) {
+function RequestForm({ t, weekday, hour, discount, onClose }: { t: Messages; weekday: number; hour: number; discount: string; onClose: () => void }) {
   const [state, action, pending] = useActionState<FormState, FormData>(requestTime, null);
 
   if (state?.ok) {
     return (
       <div className="space-y-3 pt-6">
-        <h2 className="text-xl font-semibold">Takk, vi har mottatt ønsket ditt!</h2>
-        <p className="text-muted">Når nok personer ønsker samme tid, oppretter vi en gruppe og tar kontakt.</p>
-        <FriendsOffer discount={discount} />
-        <button type="button" className="btn w-full" onClick={onClose}>Ferdig</button>
+        <h2 className="text-xl font-semibold">{t.thanksTitle}</h2>
+        <p className="text-muted">{t.thanksText}</p>
+        {state.code && (
+          <div className="rounded-lg bg-surface p-3 text-sm">
+            <p>{t.codeIntro}</p>
+            <p className="my-2 text-center font-mono text-3xl font-semibold tracking-widest">{state.code}</p>
+            <p>{t.codeOutro(discount)}</p>
+          </div>
+        )}
+        <button type="button" className="btn w-full" onClick={onClose}>{t.done}</button>
       </div>
     );
   }
@@ -179,25 +172,25 @@ function RequestForm({ weekday, hour, discount, onClose }: { weekday: number; ho
   return (
     <form action={action} className="space-y-3 pt-6">
       <div>
-        <h2 className="text-xl font-semibold">Ingen gruppe på dette tidspunktet</h2>
-        <p className="text-muted">Send oss et ønske, så oppretter vi en gruppe når nok vil være med.</p>
+        <h2 className="text-xl font-semibold">{t.noSlotTitle}</h2>
+        <p className="text-muted">{t.noSlotText}</p>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <label className="label">Dag
-          <select className="input" name="weekday" defaultValue={weekday}>
-            {[1, 2, 3, 4, 5, 6, 7].map((d) => <option key={d} value={d}>{WEEKDAYS_LONG_NB[d]}</option>)}
+        <label className="label">{t.day}
+          <select className="input capitalize" name="weekday" defaultValue={weekday}>
+            {[1, 2, 3, 4, 5, 6, 7].map((d) => <option key={d} value={d}>{t.weekdaysLong[d]}</option>)}
           </select>
         </label>
-        <label className="label">Fra kl.
+        <label className="label">{t.from}
           <input className="input" type="time" name="start" required defaultValue={`${String(hour).padStart(2, "0")}:00`} />
         </label>
       </div>
-      <Fields error={state?.error} />
-      <label className="label">Venner du tar med (valgfritt)
-        <textarea className="input" name="friends" rows={2} maxLength={300} placeholder="Navn eller telefonnummer" />
+      <Fields t={t} error={state?.error} />
+      <label className="label">{t.friendsLabel}
+        <textarea className="input" name="friends" rows={2} maxLength={300} placeholder={t.friendsPlaceholder} />
       </label>
-      <FriendsOffer discount={discount} />
-      <button className="btn w-full" disabled={pending}>{pending ? "Sender…" : "Send ønske"}</button>
+      <FriendsOffer t={t} discount={discount} />
+      <button className="btn w-full" disabled={pending}>{pending ? t.sending : t.sendWish}</button>
     </form>
   );
 }

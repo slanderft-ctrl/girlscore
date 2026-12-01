@@ -15,6 +15,7 @@ grant usage on schema auth to anon, authenticated, service_role;
 \i supabase/migrations/0001_init.sql
 \i supabase/migrations/0003_hardening.sql
 \i supabase/migrations/0004_simple_signup.sql
+\i supabase/migrations/0005_referral.sql
 grant usage on schema public to anon, authenticated, service_role;
 grant all on all tables in schema public to anon, authenticated, service_role;
 \i supabase/seed.sql
@@ -111,3 +112,11 @@ select count(*) as anon_sees_week_slots from week_slots;
 do $$ begin perform 1 from signups; exception when others then raise notice 'anon signups -> %', sqlerrm; end $$;
 select count(*) as anon_signups_rows from signups;
 reset role;
+
+-- Referral codes
+\echo '--- referral'
+insert into time_requests (weekday, start_time, name, phone, friends) values (3,'18:00','Mia','4794444444','Eva, Per');
+select length(referral_code) as code_len from time_requests;
+select sign_up('40000000-0000-0000-0000-000000000001','Eva','4795555555', lower((select referral_code from time_requests))) as with_code;
+select count(*) as referred from signups where referral_code = (select referral_code from time_requests);
+do $$ begin perform sign_up('40000000-0000-0000-0000-000000000001','Per','4796666666','NOPE12'); exception when others then raise notice 'bad code -> %', sqlerrm; end $$;
