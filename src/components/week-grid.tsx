@@ -8,12 +8,15 @@ import type { WeekSlot } from "@/lib/types";
 type Selection = { kind: "group"; slot: WeekSlot } | { kind: "request"; weekday: number; hour: number };
 
 const DAYS = [1, 2, 3, 4, 5, 6, 7];
+const dm = (iso: string) => `${Number(iso.slice(8, 10))}.${Number(iso.slice(5, 7))}`;
 const hhmm = (t: string) => t.slice(0, 5);
 const hourOf = (t: string) => Number(t.slice(0, 2));
 const byStart = (a: WeekSlot, b: WeekSlot) => a.start_time.localeCompare(b.start_time);
 
-export function WeekGrid({ slots, discount, fromHour, toHour, lang }: {
+export function WeekGrid({ slots, discount, fromHour, toHour, lang, dates, today }: {
   slots: WeekSlot[]; discount: string; fromHour: number; toHour: number; lang: Lang;
+  /** "YYYY-MM-DD" for Monday..Sunday of the shown week. */
+  dates: string[]; today: string;
 }) {
   const t = messages[lang];
   const [sel, setSel] = useState<Selection | null>(null);
@@ -38,7 +41,11 @@ export function WeekGrid({ slots, discount, fromHour, toHour, lang }: {
       {/* Wide screens: hours down the side, days across the top */}
       <div className="hidden md:grid" style={{ gridTemplateColumns: "3.5rem repeat(7, minmax(0, 1fr))" }}>
         <div />
-        {DAYS.map((d) => <div key={d} className="p-2 text-center text-sm font-medium">{t.weekdaysShort[d]}</div>)}
+        {DAYS.map((d) => (
+          <div key={d} className={`p-2 text-center text-sm font-medium ${dates[d - 1] === today ? "text-accent" : ""}`}>
+            {t.weekdaysShort[d]}<div className="text-xs font-normal text-muted">{dm(dates[d - 1])}</div>
+          </div>
+        ))}
         {hours.map((h) => (
           <div key={h} className="contents">
             <div className="border-t border-line pr-2 pt-2 text-right text-xs text-muted">{String(h).padStart(2, "0")}:00</div>
@@ -65,7 +72,7 @@ export function WeekGrid({ slots, discount, fromHour, toHour, lang }: {
           const list = slots.filter((s) => s.weekday === d).sort(byStart);
           return (
             <section key={d} className="card space-y-2">
-              <h2 className="font-semibold capitalize">{t.weekdaysLong[d]}</h2>
+              <h2 className={`font-semibold capitalize ${dates[d - 1] === today ? "text-accent" : ""}`}>{t.weekdaysLong[d]} <span className="font-normal text-muted">{dm(dates[d - 1])}</span></h2>
               {list.map((s) => <SlotButton key={s.group_time_id} s={s} />)}
               {list.length === 0 && <p className="text-sm text-muted">{t.noGroups}</p>}
               <button type="button" className="text-sm underline" onClick={() => setSel({ kind: "request", weekday: d, hour: 18 })}>

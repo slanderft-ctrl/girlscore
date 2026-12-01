@@ -1,12 +1,34 @@
 import { createClient } from "@/lib/supabase/server";
 import { WeekGrid } from "@/components/week-grid";
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { LANG_COOKIE, isLang, messages } from "@/lib/i18n";
 import type { WeekSlot } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
+const MAX_WEEKS = 12;
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+/** Dates of Monday..Sunday of the week `offset` weeks from the current one (Oslo time). */
+function weekDates(offset: number) {
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Oslo" });
+  const d = new Date(`${today}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + offset * 7);
+  return { today, dates: Array.from({ length: 7 }, (_, i) => iso(new Date(d.getTime() + i * 86400e3))) };
+}
+
+function isoWeek(date: string) {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+  const y = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil(((d.getTime() - y.getTime()) / 86400e3 + 1) / 7);
+}
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
+  const raw = Number((await searchParams).week ?? 0);
+  const offset = Number.isInteger(raw) ? Math.min(MAX_WEEKS, Math.max(0, raw)) : 0;
+  const { today, dates } = weekDates(offset);
   const c = (await cookies()).get(LANG_COOKIE)?.value;
   const lang = isLang(c) ? c : "nb";
   const t = messages[lang];
@@ -24,10 +46,18 @@ export default async function Home() {
         <h1 className="text-2xl font-semibold">{t.title}</h1>
         <p className="text-muted">{t.intro}</p>
       </div>
+      <nav className="flex items-center justify-between gap-2 text-sm">
+        {offset > 0 ? <Link className="btn-ghost" href={offset === 1 ? "/" : `/?week=${offset - 1}`}>{t.prevWeek}</Link> : <span />}
+        <div className="text-center">
+          <div className="font-medium">{t.week} {isoWeek(dates[0])}</div>
+          {offset > 0 && <Link className="text-xs underline" href="/">{t.thisWeek}</Link>}
+        </div>
+        {offset < MAX_WEEKS ? <Link className="btn-ghost" href={`/?week=${offset + 1}`}>{t.nextWeek}</Link> : <span />}
+      </nav>
       <p className="rounded-lg bg-surface p-3 text-sm">
         <b>{t.friendsBanner(discount)}</b>
       </p>
-      <WeekGrid slots={slots} discount={discount} fromHour={fromHour} toHour={toHour} lang={lang} />
+      <WeekGrid slots={slots} discount={discount} fromHour={fromHour} toHour={toHour} lang={lang} dates={dates} today={today} />
     </div>
   );
 }
