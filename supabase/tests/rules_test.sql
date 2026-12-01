@@ -13,6 +13,7 @@ create table auth.users (id uuid primary key, email text, phone text, raw_user_m
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
 grant usage on schema auth to anon, authenticated, service_role;
 \i supabase/migrations/0001_init.sql
+\i supabase/migrations/0003_hardening.sql
 grant usage on schema public to anon, authenticated, service_role;
 grant all on all tables in schema public to anon, authenticated, service_role;
 \i supabase/seed.sql
@@ -52,14 +53,14 @@ select lock_due_sessions() as locked;
 select visits_left, first_class_at is not null as started, round(extract(epoch from expires_at-first_class_at)/86400) as days from client_passes;
 select s.locked_at is not null as locked, a.status, a.counted_at is not null as counted from attendance a join sessions s on s.id=a.session_id where s.starts_at < now()+interval '12 hours';
 set role authenticated; set test.uid='00000000-0000-0000-0000-000000000002';
-select set_coming((select session_id from attendance where counted_at is not null), false) as late_absent;
+select set_coming((select a.session_id from attendance a join sessions s on s.id=a.session_id where a.counted_at is not null order by s.starts_at limit 1), false) as late_absent;
 -- pause next 3 weeks
 select add_pause(current_date, current_date+21);
 select count(*) filter (where status='absent') as absent_after_pause from attendance;
 reset role;
 \echo '--- owner cancels the imminent class -> refund'
 set role authenticated; set test.uid='00000000-0000-0000-0000-000000000001';
-select cancel_session((select session_id from attendance where counted_at is not null));
+select cancel_session((select a.session_id from attendance a join sessions s on s.id=a.session_id where a.counted_at is not null order by s.starts_at limit 1));
 select visits_left, first_class_at is null as reset_start from client_passes;
 -- owner books Ola single after giving drop-in
 reset role;
@@ -84,4 +85,14 @@ select update_my_profile('Ola', '');
 select full_name, email is null as no_email from profiles;
 do $$ begin perform cancel_session((select id from sessions limit 1)); exception when others then raise notice 'client cancel -> %', sqlerrm; end $$;
 do $$ begin perform set_coming((select id from sessions limit 1), false, '00000000-0000-0000-0000-000000000002'); exception when others then raise notice 'act for other -> %', sqlerrm; end $$;
+reset role;
+
+-- Hardening: signed-out users can't call actions or helpers; clients can't call helpers.
+set role anon;
+do $$ begin perform add_slot('40000000-0000-0000-0000-000000000001'); exception when others then raise notice 'anon add_slot -> %', sqlerrm; end $$;
+do $$ begin perform usable_pass('00000000-0000-0000-0000-000000000002', now()); exception when others then raise notice 'anon usable_pass -> %', sqlerrm; end $$;
+select count(*) as anon_sees_sessions from sessions;
+set role authenticated; set test.uid='00000000-0000-0000-0000-000000000002';
+do $$ begin perform usable_pass('00000000-0000-0000-0000-000000000002', now()); exception when others then raise notice 'client usable_pass -> %', sqlerrm; end $$;
+select add_slot('40000000-0000-0000-0000-000000000001');
 reset role;
