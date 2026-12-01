@@ -23,7 +23,7 @@ All rules live in database functions in `supabase/migrations/0001_init.sql`; `su
 ## Setup
 
 1. **Supabase**: create a project.
-   - SQL editor: run `supabase/migrations/0001_init.sql`, then enable the `pg_cron` extension (Database → Extensions) and run `0002_cron.sql`, then `supabase/seed.sql` (the three passes and an example group).
+   - SQL editor: run `supabase/migrations/0001_init.sql`, then enable the `pg_cron` extension (Database → Extensions) and run `0002_cron.sql`, then `0003_hardening.sql` (limits who can call which database function), then `supabase/seed.sql` (the three passes and an example group).
    - Authentication → Sign In / Providers → **Phone**: enable it and connect an SMS provider (e.g. Twilio). This sends the login codes, roughly 0.5–1 kr per SMS.
 2. **Env**: copy `.env.example` to `.env.local` and fill it in. Never commit real keys.
 3. `npm install && npm run dev`, open http://localhost:3000 and sign in with your phone.
