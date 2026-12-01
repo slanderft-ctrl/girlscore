@@ -41,7 +41,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   const toHour = Math.max(20, ...slots.map((s) => endHour(s.end_time)));
 
   return (
-    <div className="-mt-3 space-y-2">
+    <div className="-mt-3 space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">{t.title}</h1>
         <nav className="flex items-center gap-2 text-sm">

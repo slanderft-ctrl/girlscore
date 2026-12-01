@@ -22,15 +22,26 @@ export function WeekGrid({ slots, discount, fromHour, toHour, lang, dates, today
   const [sel, setSel] = useState<Selection | null>(null);
   const hours = Array.from({ length: toHour - fromHour + 1 }, (_, i) => fromHour + i);
 
-  const SlotButton = ({ s }: { s: WeekSlot }) => {
+  const SlotButton = ({ s, compact }: { s: WeekSlot; compact?: boolean }) => {
     const left = s.capacity - s.members;
+    const tone = left > 0 ? "bg-accent text-[var(--accent-fg)] hover:opacity-90" : "bg-surface hover:bg-line";
+    if (compact) {
+      // One line, fills the cell; full details in the tooltip and the sign-up window.
+      const label = left > 0 ? `${left}/${s.capacity}` : t.full;
+      return (
+        <button type="button" onClick={() => setSel({ kind: "group", slot: s })}
+          title={`${hhmm(s.start_time)}–${hhmm(s.end_time)} ${s.name}: ${left > 0 ? t.spotsLeft(left, s.capacity) : t.fullWaitlist(s.waitlist)}`}
+          className={`flex min-h-0 w-full flex-1 items-center gap-1 overflow-hidden whitespace-nowrap rounded-md px-1.5 text-left text-xs leading-none transition ${tone}`}>
+          <span className="truncate font-medium">{s.name}</span>
+          <span className="ml-auto shrink-0 opacity-90">{label}</span>
+        </button>
+      );
+    }
     return (
       <button type="button" onClick={() => setSel({ kind: "group", slot: s })}
-        className={`w-full rounded-lg px-1.5 py-1 text-left text-xs leading-tight transition ${left > 0 ? "bg-accent text-[var(--accent-fg)] hover:opacity-90" : "bg-surface hover:bg-line"}`}>
+        className={`w-full rounded-lg px-1.5 py-1 text-left text-xs leading-tight transition ${tone}`}>
         <div className="font-medium">{hhmm(s.start_time)}–{hhmm(s.end_time)} · {s.name}</div>
-        <div className="opacity-90">
-          {left > 0 ? t.spotsLeft(left, s.capacity) : t.fullWaitlist(s.waitlist)}
-        </div>
+        <div className="opacity-90">{left > 0 ? t.spotsLeft(left, s.capacity) : t.fullWaitlist(s.waitlist)}</div>
       </button>
     );
   };
@@ -38,25 +49,29 @@ export function WeekGrid({ slots, discount, fromHour, toHour, lang, dates, today
   return (
     <>
       {/* Wide screens: hours down the side, days across the top */}
-      <div className="hidden md:grid" style={{ gridTemplateColumns: "3.5rem repeat(7, minmax(0, 1fr))" }}>
+      <div className="hidden md:grid" style={{
+        gridTemplateColumns: "3.5rem repeat(7, minmax(0, 1fr))",
+        gridTemplateRows: `auto repeat(${hours.length}, minmax(0, 1fr))`,
+        height: "max(20rem, calc(100dvh - 13.5rem))",
+      }}>
         <div />
         {DAYS.map((d) => (
-          <div key={d} className={`px-2 py-1 text-center text-sm font-medium ${dates[d - 1] === today ? "text-accent" : ""}`}>
+          <div key={d} className={`px-2 pb-1 text-center text-sm font-medium ${dates[d - 1] === today ? "text-accent" : ""}`}>
             {t.weekdaysShort[d]}<div className="text-xs font-normal text-muted">{dm(dates[d - 1])}</div>
           </div>
         ))}
         {hours.map((h) => (
           <div key={h} className="contents">
-            <div className="border-t border-line pr-2 pt-1 text-right text-xs text-muted">{String(h).padStart(2, "0")}:00</div>
+            <div className="border-t border-line pr-2 text-right text-xs leading-none text-muted">{String(h).padStart(2, "0")}:00</div>
             {DAYS.map((d) => {
               const here = slots.filter((s) => s.weekday === d && hourOf(s.start_time) === h).sort(byStart);
               return (
-                <div key={d} className="min-h-[2rem] space-y-1 border-l border-t border-line p-0.5">
-                  {here.map((s) => <SlotButton key={s.group_time_id} s={s} />)}
+                <div key={d} className="flex min-h-0 flex-col gap-0.5 border-l border-t border-line p-0.5">
+                  {here.map((s) => <SlotButton key={s.group_time_id} s={s} compact />)}
                   {here.length === 0 && (
                     <button type="button" aria-label={t.suggestAria(t.weekdaysLong[d], h)}
                       onClick={() => setSel({ kind: "request", weekday: d, hour: h })}
-                      className="h-full min-h-[1.75rem] w-full rounded-lg text-base leading-none text-transparent hover:bg-surface hover:text-muted focus:text-muted">+</button>
+                      className="min-h-0 w-full flex-1 rounded-md text-base leading-none text-transparent hover:bg-surface hover:text-muted focus:text-muted">+</button>
                   )}
                 </div>
               );

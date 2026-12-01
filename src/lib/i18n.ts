@@ -19,6 +19,7 @@ const nb = {
   suggestAria: (day: string, h: number) => `Foreslå ${day} kl. ${h}:00`,
   spotsLeft: (l: number, n: number) => `${l} av ${n} ledige`,
   fullWaitlist: (w: number) => (w > 0 ? `Full · ${w} på venteliste` : "Full · venteliste"),
+  full: "Full",
   name: "Navn",
   phone: "Telefon",
   errors: {
@@ -75,6 +76,7 @@ const en: typeof nb = {
   suggestAria: (day, h) => `Suggest ${day} at ${h}:00`,
   spotsLeft: (l, n) => `${l} of ${n} spots left`,
   fullWaitlist: (w) => (w > 0 ? `Full · ${w} on waiting list` : "Full · waiting list"),
+  full: "Full",
   name: "Name",
   phone: "Phone",
   errors: {
