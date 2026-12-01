@@ -47,7 +47,7 @@ export function WeekCalendar({
           const list = (byDay.get(d) ?? []).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
           return (
             <div key={d} className={`rounded-xl border p-2 ${d === today ? "border-accent" : "border-line"} ${list.length === 0 ? "hidden md:block" : ""}`}>
-              <div className={`mb-2 text-sm font-medium ${d === today ? "text-accent" : ""}`}>
+              <div className={`mb-2 text-sm font-medium ${d === today ? "text-accent-text" : ""}`}>
                 {dayHeader.format(new Date(`${d}T12:00:00Z`))}
               </div>
               <div className="space-y-2">

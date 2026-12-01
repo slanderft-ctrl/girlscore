@@ -19,8 +19,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfaf8" },
-    { media: "(prefers-color-scheme: dark)", color: "#141412" },
+    { media: "(prefers-color-scheme: light)", color: "#fffbfd" },
+    { media: "(prefers-color-scheme: dark)", color: "#171216" },
   ],
 };
 
@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="mx-auto flex max-w-5xl items-center gap-1 px-4 py-3">
             <Link href="/" className="mr-auto text-lg font-semibold">{name}</Link>
             <LangToggle lang={lang} />
-            {user?.is_admin && <Link href="/admin" className="rounded-lg px-2 py-1 text-sm font-medium text-accent hover:bg-surface">Адмін</Link>}
+            {user?.is_admin && <Link href="/admin" className="rounded-lg px-2 py-1 text-sm font-medium text-accent-text hover:bg-surface">Адмін</Link>}
           </div>
         </header>
         <main className="mx-auto max-w-5xl px-4 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">{children}</main>

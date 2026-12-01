@@ -8,7 +8,7 @@ export default function AppleIcon() {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center",
-        background: "#2f6f5e", color: "#fff", fontSize: 100, fontWeight: 600 }}>
+        background: "#e76cc1", color: "#2a0b22", fontSize: 100, fontWeight: 600 }}>
         {letter}
       </div>
     ),
