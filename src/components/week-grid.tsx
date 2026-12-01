@@ -26,10 +26,9 @@ export function WeekGrid({ slots, discount, fromHour, toHour, lang, dates, today
     const left = s.capacity - s.members;
     return (
       <button type="button" onClick={() => setSel({ kind: "group", slot: s })}
-        className={`w-full rounded-lg p-2 text-left text-sm transition ${left > 0 ? "bg-accent text-[var(--accent-fg)] hover:opacity-90" : "bg-surface hover:bg-line"}`}>
-        <div className="font-medium">{hhmm(s.start_time)}–{hhmm(s.end_time)}</div>
-        <div>{s.name}</div>
-        <div className="text-xs opacity-90">
+        className={`w-full rounded-lg px-1.5 py-1 text-left text-xs leading-tight transition ${left > 0 ? "bg-accent text-[var(--accent-fg)] hover:opacity-90" : "bg-surface hover:bg-line"}`}>
+        <div className="font-medium">{hhmm(s.start_time)}–{hhmm(s.end_time)} · {s.name}</div>
+        <div className="opacity-90">
           {left > 0 ? t.spotsLeft(left, s.capacity) : t.fullWaitlist(s.waitlist)}
         </div>
       </button>
@@ -42,22 +41,22 @@ export function WeekGrid({ slots, discount, fromHour, toHour, lang, dates, today
       <div className="hidden md:grid" style={{ gridTemplateColumns: "3.5rem repeat(7, minmax(0, 1fr))" }}>
         <div />
         {DAYS.map((d) => (
-          <div key={d} className={`p-2 text-center text-sm font-medium ${dates[d - 1] === today ? "text-accent" : ""}`}>
+          <div key={d} className={`px-2 py-1 text-center text-sm font-medium ${dates[d - 1] === today ? "text-accent" : ""}`}>
             {t.weekdaysShort[d]}<div className="text-xs font-normal text-muted">{dm(dates[d - 1])}</div>
           </div>
         ))}
         {hours.map((h) => (
           <div key={h} className="contents">
-            <div className="border-t border-line pr-2 pt-2 text-right text-xs text-muted">{String(h).padStart(2, "0")}:00</div>
+            <div className="border-t border-line pr-2 pt-1 text-right text-xs text-muted">{String(h).padStart(2, "0")}:00</div>
             {DAYS.map((d) => {
               const here = slots.filter((s) => s.weekday === d && hourOf(s.start_time) === h).sort(byStart);
               return (
-                <div key={d} className="min-h-[4rem] space-y-1 border-l border-t border-line p-1">
+                <div key={d} className="min-h-[2rem] space-y-1 border-l border-t border-line p-0.5">
                   {here.map((s) => <SlotButton key={s.group_time_id} s={s} />)}
                   {here.length === 0 && (
                     <button type="button" aria-label={t.suggestAria(t.weekdaysLong[d], h)}
                       onClick={() => setSel({ kind: "request", weekday: d, hour: h })}
-                      className="h-full min-h-[3.5rem] w-full rounded-lg text-lg text-transparent hover:bg-surface hover:text-muted focus:text-muted">+</button>
+                      className="h-full min-h-[1.75rem] w-full rounded-lg text-base leading-none text-transparent hover:bg-surface hover:text-muted focus:text-muted">+</button>
                   )}
                 </div>
               );

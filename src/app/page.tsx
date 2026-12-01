@@ -41,22 +41,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ w
   const toHour = Math.max(20, ...slots.map((s) => endHour(s.end_time)));
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold">{t.title}</h1>
-        <p className="text-muted">{t.intro}</p>
-      </div>
-      <nav className="flex items-center justify-between gap-2 text-sm">
-        {offset > 0 ? <Link className="btn-ghost" href={offset === 1 ? "/" : `/?week=${offset - 1}`}>{t.prevWeek}</Link> : <span />}
-        <div className="text-center">
-          <div className="font-medium">{t.week} {isoWeek(dates[0])}</div>
+    <div className="-mt-3 space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-semibold">{t.title}</h1>
+        <nav className="flex items-center gap-2 text-sm">
+          {offset > 0 && <Link className="rounded-lg border border-line px-2 py-1 hover:bg-surface" href={offset === 1 ? "/" : `/?week=${offset - 1}`}>{t.prevWeek}</Link>}
+          <span className="font-medium">{t.week} {isoWeek(dates[0])}</span>
           {offset > 0 && <Link className="text-xs underline" href="/">{t.thisWeek}</Link>}
-        </div>
-        {offset < MAX_WEEKS ? <Link className="btn-ghost" href={`/?week=${offset + 1}`}>{t.nextWeek}</Link> : <span />}
-      </nav>
-      <p className="rounded-lg bg-surface p-3 text-sm">
-        <b>{t.friendsBanner(discount)}</b>
-      </p>
+          {offset < MAX_WEEKS && <Link className="rounded-lg border border-line px-2 py-1 hover:bg-surface" href={`/?week=${offset + 1}`}>{t.nextWeek}</Link>}
+        </nav>
+      </div>
+      <p className="text-sm text-muted">{t.intro}</p>
+      <p className="rounded-lg bg-surface px-3 py-1.5 text-sm"><b>{t.friendsBanner(discount)}</b></p>
       <WeekGrid slots={slots} discount={discount} fromHour={fromHour} toHour={toHour} lang={lang} dates={dates} today={today} />
     </div>
   );
