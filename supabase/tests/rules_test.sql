@@ -16,6 +16,7 @@ grant usage on schema auth to anon, authenticated, service_role;
 \i supabase/migrations/0003_hardening.sql
 \i supabase/migrations/0004_simple_signup.sql
 \i supabase/migrations/0005_referral.sql
+\i supabase/migrations/0006_lock_down_api.sql
 grant usage on schema public to anon, authenticated, service_role;
 grant all on all tables in schema public to anon, authenticated, service_role;
 \i supabase/seed.sql
