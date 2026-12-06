@@ -1,5 +1,6 @@
 "use client";
 
+import Script from "next/script";
 import { useActionState, useState } from "react";
 import { requestTime, signUp, type FormState } from "@/app/signup-actions";
 import { messages, type Lang, type Messages } from "@/lib/i18n";
@@ -117,6 +118,12 @@ function Fields({ t, error }: { t: Messages; error?: string }) {
       <label className="label">{t.name}<input className="input" name="name" required autoComplete="name" /></label>
       <label className="label">{t.phone}<input className="input" name="phone" type="tel" inputMode="tel" required autoComplete="tel" placeholder="912 34 567" /></label>
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden style={{ display: "none" }} />
+      {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+        <>
+          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="lazyOnload" />
+          <div className="cf-turnstile" data-sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+        </>
+      )}
       {error && <p className="text-sm text-danger">{t.errors[error] ?? t.errors.error}</p>}
     </>
   );
